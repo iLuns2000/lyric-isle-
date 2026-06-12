@@ -1,0 +1,48 @@
+{
+  "name": "ciyu",
+  "version": "1.0.0",
+  "description": "词屿 (Lyric Isle)",
+  "author": "LyricsIsland",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "set ELECTRON_BUILDER_BINARIES_MIRROR=https://npmmirror.com/mirrors/electron-builder-binaries/ && electron-builder --win portable"
+  },
+  "build": {
+    "appId": "com.ciyu.app",
+    "productName": "词屿",
+    "directories": {
+      "output": "dist"
+    },
+    "electronDist": "node_modules/electron/dist",
+    "asar": false,
+    "files": [
+      "main.js",
+      "preload.js",
+      "lib/**/*",
+      "renderer/**/*",
+      "icon.ico"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icon.ico",
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "词屿-Portable.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "^32.0.0",
+    "electron-builder": "25.1.8",
+    "electron-packager": "^17.1.2",
+    "png-to-ico": "^3.0.1"
+  }
+}

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>词屿</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="island" class="island">
+    <!-- Header (always visible) -->
+    <div class="header" id="header">
+      <div class="mini-vis" id="miniVis">
+        <canvas id="miniCanvas" width="28" height="28"></canvas>
+        <img id="miniCoverImg" src="" alt="" />
+      </div>
+      <div class="meta" id="metaInfo">
+        <span class="title" id="titleText">等待播放…</span>
+        <span class="artist" id="artistText"></span>
+      </div>
+      <div class="media-ctrls" id="mediaCtrls">
+        <button class="mbtn" id="btnPrev" title="上一首">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+        </button>
+        <button class="mbtn" id="btnPlay" title="播放/暂停">
+          <svg class="play-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <svg class="pause-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+        </button>
+        <button class="mbtn" id="btnNext" title="下一首">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+        </button>
+      </div>
+      <div class="header-lyric" id="headerLyric">
+        <span class="header-lyric-text" id="headerLyricText"></span>
+        <span class="header-lyric-sub" id="headerLyricSub"></span>
+      </div>
+      <div class="header-wave" id="headerWave">
+        <canvas id="waveCanvas" width="200" height="22"></canvas>
+      </div>
+      <div class="controls">
+        <button class="btn" id="expandBtn" title="展开">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <button class="btn btn-close" id="closeBtn" title="关闭">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Body (expanded) -->
+    <div class="body" id="body">
+      <div class="album-cover" id="albumCover">
+        <img id="coverImg" src="" alt="" />
+      </div>
+      <canvas id="visCanvas" width="420" height="56"></canvas>
+      <div class="lyrics" id="lyricsBox">
+        <p class="lyric cur" id="curLyric">—</p>
+        <p class="lyric nxt" id="nxtLyric"></p>
+      </div>
+      <div class="progress">
+        <span class="time" id="posTime">0:00</span>
+        <div class="track"><div class="fill" id="fill"></div><div class="dot" id="dot"></div></div>
+        <span class="time" id="durTime">0:00</span>
+      </div>
+      <div class="lyric-offset">
+        <button class="offset-btn" id="offsetMinus" title="歌词延后 0.1s">« -0.1s</button>
+        <span class="offset-val" id="offsetVal">+0.0s</span>
+        <button class="offset-btn" id="offsetPlus" title="歌词提前 0.1s">+0.1s »</button>
+        <button class="offset-scope" id="offsetScope" title="切换偏移作用范围">本首</button>
+      </div>
+      <div class="settings">
+        <div class="setting-row">
+          <span class="setting-label">宽度</span>
+          <input type="range" class="width-slider" id="widthSlider" min="280" max="520" value="380" step="10" />
+          <span class="setting-val" id="widthVal">380</span>
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">显示封面图</span>
+          <button class="toggle-btn on" id="coverToggle" title="切换展开时显示封面或音乐律动条">ON</button>
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">收起时显示</span>
+          <button class="toggle-btn on" id="lyricToggle" title="切换收起时显示：歌词 / 音波 / 关闭">歌词</button>
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">律动样式</span>
+          <button class="toggle-btn on" id="visStyleToggle" title="切换可视化器样式：竖条 / 波浪 / 粒子 / 频谱环">竖条</button>
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">透明度</span>
+          <input type="range" class="width-slider" id="alphaSlider" min="40" max="95" value="82" step="5" />
+          <span class="setting-val" id="alphaVal">82%</span>
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">主题色来源</span>
+          <button class="toggle-btn on" id="themeToggle" title="切换主题色来源：跟随封面 / 自定义色相 / 跟随系统">跟随封面</button>
+        </div>
+        <div class="setting-row" id="hueRow" style="display:none">
+          <span class="setting-label">自定义色相</span>
+          <input type="range" class="width-slider" id="hueSlider" min="0" max="360" value="234" step="1" />
+          <span class="setting-val" id="hueVal">234°</span>
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">系统音量</span>
+          <div class="volume-bar-bg"><span class="volume-bar-fill" id="volumeFill"></span></div>
+          <span class="setting-val" id="volumeVal">--</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Full lyrics modal -->
+  <div class="lyrics-modal-overlay" id="lyricsModalOverlay">
+    <div class="lyrics-modal">
+      <div class="lyrics-modal-header">
+        <span class="lyrics-modal-title">完整歌词</span>
+        <button class="btn lyrics-modal-close" id="lyricsModalClose" title="关闭">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="lyrics-modal-body" id="lyricsModalBody"></div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

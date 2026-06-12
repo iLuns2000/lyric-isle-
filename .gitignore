@@ -1,0 +1,8 @@
+node_modules/
+dist/
+dist9/
+logs/
+*.exe
+*.7z
+.claude/
+*.png
